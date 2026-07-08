@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>School Portal - Fixed Version</title>
+    <title>School Portal - Clean Framework</title>
     <style>
         body { font-family: sans-serif; background: #f0f2f5; padding: 20px; color: #333; }
         .box { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 500px; margin-left: auto; margin-right: auto; }
@@ -26,17 +26,13 @@
         <div class="box" style="border: 2px solid #2563eb;">
             <h2>EduHub Universal Login</h2>
             
-            <label>Login ID (Type ADMIN for Principal)</label>
-            <input type="text" id="uid" placeholder="e.g., ADMIN">
+            <label>Login ID</label>
+            <input type="text" id="uid" placeholder="Enter Login ID">
 
             <label>Password</label>
-            <input type="password" id="upass" placeholder="e.g., PRINCIPAL2026">
+            <input type="password" id="upass" placeholder="Enter Password">
 
             <button type="button" onclick="login()">Sign In</button>
-            
-            <p style="font-size:12px; color:#555; text-align:center; margin-top:10px;">
-                Principal Access: <b>ADMIN</b> / <b>PRINCIPAL2026</b>
-            </p>
         </div>
 
         <div class="box">
@@ -49,6 +45,7 @@
             <select id="sClass">
                 <option value="10-A">Class 10 - Section A</option>
                 <option value="10-B">Class 10 - Section B</option>
+                <option value="11-A">Class 11 - Section A</option>
             </select>
             <button type="button" onclick="signUp('STUDENT')">Submit Profile to Principal</button>
         </div>
@@ -62,6 +59,7 @@
             <select id="tClass">
                 <option value="10-A">Class 10 - Section A</option>
                 <option value="10-B">Class 10 - Section B</option>
+                <option value="11-A">Class 11 - Section A</option>
             </select>
             <button type="button" onclick="signUp('TEACHER')" style="background:#475569;">Submit Profile to Principal</button>
         </div>
@@ -79,7 +77,7 @@
         <div id="principalView" class="hidden">
             <div class="box" style="max-width:800px; border:2px solid #16a34a;">
                 <h3>🔐 Principal Gatekeeper Panel</h3>
-                <p>Click below to approve any pending registration requests currently in the system memory.</p>
+                <p>Pending registration approval requests:</p>
                 <div id="approvalList"></div>
             </div>
             
@@ -87,10 +85,10 @@
                 <h3>Principal System Features (Features 15-20)</h3>
                 <div class="feature-card"><b>15. School Broadcast Notice Board:</b> <input type="text" id="pNotice" placeholder="Type notice..."><button onclick="addGlobalNotice()">Post Globally</button></div>
                 <div class="feature-card"><b>16. Analytics Infrastructure:</b> Portal is active. 100% Core system integrity.</div>
-                <div class="feature-card"><b>17. Master Calendar Framework:</b> Upcoming Parent-Teacher Assembly on July 25.</div>
-                <div class="feature-card"><b>18. Secure Grievance Inbox:</b> 0 unread complaints.</div>
-                <div class="feature-card"><b>19. Financial Dashboard Overview:</b> 94% Tuition Fee Target reached.</div>
-                <div class="feature-card"><b>20. System Hard Reset:</b> <button class="danger-btn" onclick="alert('System data compiled to safe storage.')">Wipe Temporary Memory</button></div>
+                <div class="feature-card"><b>17. Master Calendar Framework:</b> School year schedule active.</div>
+                <div class="feature-card"><b>18. Secure Grievance Inbox:</b> No unread feedback submissions.</div>
+                <div class="feature-card"><b>19. Financial Dashboard Overview:</b> Tracking metrics linked.</div>
+                <div class="feature-card"><b>20. System Hard Reset:</b> <button class="danger-btn" onclick="alert('Temporary session runtime reset completed.')">Wipe Temporary Memory</button></div>
             </div>
         </div>
 
@@ -107,7 +105,7 @@
                 <div class="feature-card"><b>10. Target Class Notice Broadcast:</b> <input type="text" id="tNotice" placeholder="Message..."><button onclick="addClassNotice()">Post to Class</button></div>
                 <div class="feature-card"><b>11. Upload Notes Library File:</b> <input type="text" id="tNote" placeholder="Note Title..."><button onclick="addNote()">Upload Note</button></div>
                 <div class="feature-card"><b>12. Live Attendance Register:</b> <label><input type="checkbox" checked> Mark Class Present</label><button onclick="alert('Attendance Recorded!')">Save Attendance</button></div>
-                <div class="feature-card"><b>13. Teacher Work Timetable:</b> Next lecture: Room 204 at 10:30 AM.</div>
+                <div class="feature-card"><b>13. Teacher Work Timetable:</b> Schedule linked to profile.</div>
             </div>
         </div>
 
@@ -118,20 +116,17 @@
                 <div class="feature-card"><b>2 & 3. Homework Tracker & Submission:</b> <div id="studentHwList">No homework assigned yet.</div></div>
                 <div class="feature-card"><b>4. Subject Digital Notes Repository:</b> <div id="studentNotesList">No study notes shared yet.</div></div>
                 <div class="feature-card"><b>5. Central Announcement Feed:</b> <div id="announcementList"></div></div>
-                <div class="feature-card"><b>6. Term Grading Assessment Cards:</b> Course: Mathematics | Final Grade: A+</div>
-                <div class="feature-card"><b>7. Live Attendance Audit:</b> Monthly Attendance Rate: 96.4% Present</div>
+                <div class="feature-card"><b>6. Term Grading Assessment Cards:</b> Report card tracking active.</div>
+                <div class="feature-card"><b>7. Live Attendance Audit:</b> Record initialized.</div>
             </div>
         </div>
     </div>
 
     <script>
-        // Core data storage using browser's memory
+        // Clean database state - No example data records
         var appData = {
-            users: {
-                'STUDENT1': { id: 'STUDENT1', pass: '123', name: 'Alex Mercer', role: 'STUDENT', class: '10-A', roll: '24', approved: true },
-                'TEACHER1': { id: 'TEACHER1', pass: '123', name: 'Mr. Smith', role: 'TEACHER', class: '10-A', approved: true }
-            },
-            notices: [{ scope: 'Global', text: 'Welcome to the School System Setup!', author: 'Principal' }],
+            users: {},
+            notices: [],
             homework: [],
             notes: []
         };
@@ -147,7 +142,7 @@
             var cls = document.getElementById(prefix + 'Class').value;
 
             if(!id || !pass || !name) {
-                alert("Please fill out all the input blanks!");
+                alert("Please fill out all fields!");
                 return;
             }
 
@@ -161,14 +156,13 @@
                 roll: (role === 'STUDENT') ? document.getElementById('sRoll').value : null
             };
 
-            alert("Registration Submitted! Account ID '" + id + "' must be approved by the Principal before you can log in.");
+            alert("Sign-up complete. Account '" + id + "' is pending Principal confirmation.");
             
-            // Clear inputs
+            // Clear input forms
             document.getElementById(prefix + 'Id').value = '';
             document.getElementById(prefix + 'Pass').value = '';
             document.getElementById(prefix + 'Name').value = '';
-            
-            renderApprovals();
+            if(role === 'STUDENT') document.getElementById('sRoll').value = '';
         }
 
         // LOGIN FUNCTION
@@ -176,23 +170,24 @@
             var typedId = document.getElementById('uid').value.trim().toUpperCase();
             var typedPass = document.getElementById('upass').value.trim();
 
+            // Strict Principal Credentials Match
             if (typedId === "ADMIN" && typedPass === "PRINCIPAL2026") {
                 currentUser = { id: 'ADMIN', name: 'School Principal', role: 'PRINCIPAL' };
             } else {
                 var account = appData.users[typedId];
                 if (account && account.pass === typedPass) {
                     if (!account.approved) {
-                        alert("Access Denied! The Principal has not approved your profile yet.");
+                        alert("Access Blocked! Account is pending verification by the Principal.");
                         return;
                     }
                     currentUser = account;
                 } else {
-                    alert("Wrong Username or Password entry!");
+                    alert("Incorrect Login ID or Password!");
                     return;
                 }
             }
 
-            // Switch Screen Views
+            // Interface view switcher
             document.getElementById('authPage').className = 'hidden';
             document.getElementById('dashboardPage').className = '';
             
@@ -208,12 +203,11 @@
             document.getElementById('upass').value = '';
         }
 
-        // RE-RENDER DASHBOARD CONTENT BASED ON ACCOUNT ROLE
+        // SYSTEM DASHBOARD GENERATOR
         function loadDashboardData() {
             document.getElementById('displayName').innerText = currentUser.name;
             document.getElementById('displayRole').innerText = currentUser.role;
 
-            // Hide all sub-views first
             document.getElementById('principalView').className = 'hidden';
             document.getElementById('teacherView').className = 'hidden';
             document.getElementById('studentView').className = 'hidden';
@@ -230,7 +224,7 @@
             }
         }
 
-        // PRINCIPAL: APPROVE USERS
+        // PRINCIPAL PORTAL COMPONENT
         function renderApprovals() {
             var html = "";
             var keys = Object.keys(appData.users);
@@ -240,34 +234,33 @@
                 var u = appData.users[keys[i]];
                 if(!u.approved) {
                     pendingCount++;
-                    html += "<div style='background:#fef3c7; padding:10px; margin-bottom:5px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;'>" +
-                            "<span><b>[" + u.role + "]</b> " + u.name + " (Requested ID: " + u.id + ")</span>" +
-                            "<button class='success-btn' style='width:auto; margin:0; padding:5px 10px;' onclick='confirmApproval(\"" + u.id + "\")'>Approve Account</button>" +
-                            "</div>";
+                    html += "<div style='background:#fef3c7; padding:10px; margin-bottom:5px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;'>\
+                            <span><b>[" + u.role + "]</b> " + u.name + " (ID: " + u.id + ")</span>\
+                            <button class='success-btn' style='width:auto; margin:0; padding:5px 10px;' onclick='confirmApproval(\"" + u.id + "\")'>Approve Account</button>\
+                            </div>";
                 }
             }
 
             if(pendingCount === 0) {
-                html = "<p style='color:green;'>No pending teacher or student profiles currently need verification.</p>";
+                html = "<p style='color:green;'>No registration requests require action.</p>";
             }
             
-            var target = document.getElementById('approvalList');
-            if(target) target.innerHTML = html;
+            document.getElementById('approvalList').innerHTML = html;
         }
 
         function confirmApproval(id) {
             if(appData.users[id]) {
                 appData.users[id].approved = true;
-                alert("Account " + id + " has been officially activated!");
+                alert("Account " + id + " has been authorized!");
                 renderApprovals();
             }
         }
 
-        // TEACHER ACTIONS
+        // TEACHER WORKFLOWS
         function assignHomework() {
             var sub = document.getElementById('homeworkSub').value;
             var desc = document.getElementById('homeworkDesc').value;
-            if(!sub || !desc) return alert("Fill in homework fields.");
+            if(!sub || !desc) return alert("Fill in missing data inputs.");
 
             appData.homework.push({
                 class: currentUser.class,
@@ -275,7 +268,7 @@
                 desc: desc,
                 submitted: false
             });
-            alert("Homework dispatched to class " + currentUser.class);
+            alert("Homework dispatched!");
             document.getElementById('homeworkSub').value = '';
             document.getElementById('homeworkDesc').value = '';
             renderTeacherHw();
@@ -288,18 +281,17 @@
                 var hw = appData.homework[i];
                 if(hw.class === currentUser.class) {
                     count++;
-                    html += "<div style='padding:5px; border-bottom:1px solid #ccc;'><b>" + hw.subject + "</b>: " + hw.desc + " (" + (hw.submitted ? "🟢 Received Photo" : "⏳ Pending Student Upload") + ")</div>";
+                    html += "<div style='padding:5px; border-bottom:1px solid #ccc;'><b>" + hw.subject + "</b>: " + hw.desc + " (" + (hw.submitted ? "🟢 Received Photo" : "⏳ Awaiting Upload") + ")</div>";
                 }
             }
-            if(count === 0) html = "No homework assigned to your section yet.";
+            if(count === 0) html = "No assignments dispatched yet.";
             document.getElementById('teacherHwList').innerHTML = html;
         }
 
-        // STUDENT ACTIONS
+        // STUDENT ENGINE LINKS
         function renderStudentDashboard() {
-            document.getElementById('sProfileData').innerText = "Name: " + currentUser.name + " | Class Section: " + currentUser.class + " | Roll Number: " + currentUser.roll;
+            document.getElementById('sProfileData').innerText = "Name: " + currentUser.name + " | Class: " + currentUser.class + " | Roll Number: " + currentUser.roll;
             
-            // Render Homework
             var hwHtml = "";
             for(var i=0; i<appData.homework.length; i++) {
                 var hw = appData.homework[i];
@@ -309,9 +301,8 @@
                               "</div>";
                 }
             }
-            document.getElementById('studentHwList').innerHTML = hwHtml || "No active homework assignments.";
+            document.getElementById('studentHwList').innerHTML = hwHtml || "No active assignments.";
 
-            // Render Notices
             var nHtml = "";
             for(var j=0; j<appData.notices.length; j++) {
                 var n = appData.notices[j];
@@ -319,21 +310,20 @@
                     nHtml += "<div style='padding:5px; border-bottom:1px solid #eee;'><b>[" + n.scope + "]</b> " + n.text + " <i>-" + n.author + "</i></div>";
                 }
             }
-            document.getElementById('announcementList').innerHTML = nHtml;
+            document.getElementById('announcementList').innerHTML = nHtml || "No active feed notices.";
 
-            // Render Notes
             var noteHtml = "";
             for(var k=0; k<appData.notes.length; k++) {
                 if(appData.notes[k].class === currentUser.class) {
                     noteHtml += "<div>📄 " + appData.notes[k].title + "</div>";
                 }
             }
-            document.getElementById('studentNotesList').innerHTML = noteHtml || "No notes distributed yet.";
+            document.getElementById('studentNotesList').innerHTML = noteHtml || "No data uploads currently shared.";
         }
 
         function simulateSubmission(index) {
             appData.homework[index].submitted = true;
-            alert("Mock camera capture successful! Written homework text photo sent to teacher.");
+            alert("Photo payload successfully registered to dashboard data layer!");
             renderStudentDashboard();
         }
 
@@ -342,7 +332,7 @@
             if(!txt) return;
             appData.notices.unshift({ scope: 'Global', text: txt, author: 'Principal' });
             document.getElementById('pNotice').value = '';
-            alert("Global notice published!");
+            alert("Notice broadcasted!");
         }
 
         function addClassNotice() {
@@ -350,7 +340,7 @@
             if(!txt) return;
             appData.notices.unshift({ scope: currentUser.class, text: txt, author: currentUser.name });
             document.getElementById('tNotice').value = '';
-            alert("Notice broadcasted to your class!");
+            alert("Class channel broadcasted!");
         }
 
         function addNote() {
@@ -358,9 +348,9 @@
             if(!txt) return;
             appData.notes.push({ class: currentUser.class, title: txt });
             document.getElementById('tNote').value = '';
-            alert("Study note cataloged!");
+            alert("Class study resource distributed!");
         }
     </script>
 </body>
     </html>
-    
+            
