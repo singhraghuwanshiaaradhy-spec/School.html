@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate School ERP Hub</title>
+    <style>
+        :root { --p: #2c3e50; --t: #e74c3c; --s: #3498db; --bg: #f4f6f9; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background: var(--bg); color: #333; padding: 10px; padding-bottom: 50px; }
+        .view { display: none; max-width: 650px; margin: 0 auto; }
+        .view.active { display: block; }
+        .card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 3px 6px rgba(0,0,0,0.05); position: relative; }
+        input, select, textarea, button { width: 100%; padding: 10px; margin: 4px 0; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        button { background: var(--p); color: white; font-weight: bold; border: none; cursor: pointer; }
+        button:active { transform: scale(0.99); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+        .sub-card { padding: 12px; color: white; font-weight: bold; text-align: center; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .badge { float: right; padding: 2px 6px; border-radius: 4px; font-size: 11px; color: white; font-weight: bold; }
+        .bg-pending { background: #e67e22; } .bg-done { background: #2ecc71; } .bg-danger { background: #e74c3c; }
+        .item-list { list-style: none; margin-top: 8px; }
+        .item-list li { background: #f8f9fa; padding: 10px; margin-bottom: 5px; border-radius: 5px; border-left: 4px solid #ccc; font-size: 13px; }
+        .uploaded-img { width: 100%; max-height: 180px; object-fit: contain; margin-top: 5px; border: 1px solid #ddd; }
+        #it-editor { background: #1e1e1e; color: #00ff00; font-family: monospace; height: 90px; }
+        #it-preview { background: white; border: 1px solid #ddd; height: 70px; width: 100%; }
+        .flex-btn { display: flex; gap: 6px; }
+        .dark-mode { background: #121212; color: #e0e0e0; }
+        .dark-mode .card { background: #1e1e1e; color: #e0e0e0; border: 1px solid #333; }
+        .dark-mode input, .dark-mode select, .dark-mode textarea { background: #2c2c2c; color: white; border: 1px solid #444; }
+        .dark-mode .item-list li { background: #2a2a2a; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div style="max-width:650px; margin:0 auto 10px auto; display:flex; justify-content: space-between; align-items:center;">
+        <span id="live-clock" style="font-size:12px; font-weight:bold;">🕒 Loading...</span>
+        <div style="display:flex; gap:5px;">
+            <button onclick="toggleDarkMode()" style="width:auto; padding:4px 8px; font-size:11px; background:#7f8c8d;">🌓 Toggle Theme</button>
+            <button onclick="clearSystemData()" style="width:auto; padding:4px 8px; font-size:11px; background:#c0392b;">🧹 Hard Reset</button>
+        </div>
+    </div>
+
+    <div id="view-auth" class="view active">
+        <div class="card" style="text-align: center;">
+            <h2>🏫 Enterprise School ERP Hub</h2>
+            <p style="color:#777; font-size:12px; margin-bottom:10px;">Secure Management & E-Learning Portal</p>
+            
+            <input type="text" id="login-uid" placeholder="Enter Secure ID Profile">
+            <input type="password" id="login-pwd" placeholder="Enter Principal Master Key" style="display:none;">
+            
+            <select id="login-role" onchange="document.getElementById('login-pwd').style.display=(this.value==='principal')?'block':'none'">
+                <option value="student">Identity: Student Terminal</option>
+                <option value="teacher">Identity: Teacher Console</option>
+                <option value="principal">Identity: Principal Desk (Admin)</option>
+            </select>
+            <button onclick="login()" style="background: #27ae60; margin-top:5px;">Secure Authentication Entry</button>
+            
+            <hr style="margin: 12px 0; border: 0; border-top: 1px solid #ddd;">
+            <div class="grid-2">
+                <button onclick="toggleReg('stu')" style="background:#7f8c8d; font-size:12px;">Student Signup Form</button>
+                <button onclick="toggleReg('tch')" style="background:#7f8c8d; font-size:12px;">Teacher Signup Form</button>
+            </div>
+
+            <div id="reg-stu" style="display:none; text-align:left; margin-top:10px; border:1px dashed #ccc; padding:8px; border-radius:5px;">
+                <input type="text" id="s-name" placeholder="Full Student Name">
+                <input type="text" id="s-id" placeholder="Create Unique Student ID">
+                <input type="text" id="s-class" placeholder="Class Level (e.g., 10)">
+                <input type="text" id="s-sec" placeholder="Section Roll (e.g., A)">
+                <button onclick="regStudent()" style="background:#3498db">Generate Active Student</button>
+            </div>
+
+            <div id="reg-tch" style="display:none; text-align:left; margin-top:10px; border:1px dashed #ccc; padding:8px; border-radius:5px;">
+                <input type="text" id="t-name" placeholder="Full Teacher Name">
+                <input type="text" id="t-id" placeholder="Create Unique Teacher ID">
+                <input type="text" id="t-class" placeholder="Allocated Class">
+                <input type="text" id="t-sec" placeholder="Allocated Section">
+                <select id="t-sub">
+                    <option value="English">English</option><option value="Maths">Mathematics</option>
+                    <option value="Hindi">Hindi</option><option value="Sanskrit">Sanskrit</option>
+                    <option value="SST">SST</option><option value="IT">IT & Applied Coding</option>
+                </select>
+                <button onclick="regTeacher()" style="background:#e74c3c">Dispatch Registration Request</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>📢 Public Notice Board</h3>
+            <ul id="public-notice-list" class="item-list"></ul>
+        </div>
+    </div>
+
+    <div id="view-principal" class="view">
+        <div class="card" style="background:var(--p); color:white; display:flex; justify-content:space-between; align-items:center;">
+            <strong>👑 Admin Workspace Command</strong>
+            <button onclick="logout()" style="width:auto; background:#c0392b; padding:4px 10px; font-size:12px;">System Exit</button>
+        </div>
+
+        <div class="card" style="border-left: 5px solid #9b59b6;">
+            <h3>📚 Principal's Digital PDF Library</h3>
+            <p style="font-size:12px; color:#666; margin-bottom:5px;">Upload school textbooks or syllabus sheets. Visible to all student dashboards.</p>
+            <input type="text" id="pdf-title" placeholder="Book Title (e.g., Grade 10 Geometry)">
+            <input type="file" id="pdf-file" accept="application/pdf">
+            <button onclick="uploadPDFBook()" style="background:#9b59b6;">Publish PDF Document</button>
+            <ul id="admin-pdf-list" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+            <h3>📢 Issue Urgent Notice</h3>
+            <textarea id="p-notice-text" placeholder="Type school-wide emergency broadcast information here..."></textarea>
+            <button onclick="publishNotice()" style="background:#e67e22;">Publish Notice Live</button>
+        </div>
+
+        <div class="card">
+            <h3>🔑 Pending Teacher Approvals</h3>
+            <ul id="p-pending" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+            <h3>📅 Holiday Calendar Planner</h3>
+            <input type="text" id="h-title" placeholder="Holiday Occasion">
+            <input type="date" id="h-date">
+            <button onclick="addHoliday()" style="background:#16a085;">Schedule Holiday</button>
+            <ul id="p-holidays" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+            <h3>📋 Verified Active Faculty Roster</h3>
+            <ul id="p-approved" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+            <h3>👥 Total Registered Students Directory</h3>
+            <ul id="p-stu-dir" class="item-list"></ul>
+        </div>
+    </div>
+
+    <div id="view-teacher" class="view">
+        <div class="card" style="background:var(--t); color:white; display:flex; justify-content:space-between; align-items:center;">
+            <strong id="t-banner">Teacher Workspace</strong>
+            <button onclick="logout()" style="width:auto; background:#333; padding:4px 10px; font-size:12px;">System Exit</button>
+        </div>
+
+        <div class="card" style="background:#fff3e0;">
+            <h3>📝 Apply for Duty Leave</h3>
+            <input type="text" id="t-leave-reason" placeholder="Reason for leave request">
+            <button onclick="applyTeacherLeave()" style="background:#d35400;">File Leave Application</button>
+            <p id="t-leave-status" style="font-size:12px; margin-top:4px; font-weight:bold;"></p>
+        </div>
+
+        <div class="card">
+            <h3>📢 Broadcast Homework & Register Work</h3>
+            <input type="text" id="task-title" placeholder="Topic Title / Lesson Block">
+            <textarea id="task-desc" placeholder="Provide detailed handwritten homework notebook instructions..."></textarea>
+            
+            <div style="background:#f1f2f6; padding:8px; border-radius:5px; margin:5px 0;">
+                <p style="font-size:12px; font-weight:bold; color:#2c3e50;">✏️ Attach Optional Quick MCQ Checkpoint:</p>
+                <input type="text" id="q-text" placeholder="Question">
+                <div class="grid-2">
+                    <input type="text" id="q-a" placeholder="Opt A">
+                    <input type="text" id="q-b" placeholder="Opt B">
+                </div>
+                <input type="text" id="q-ans" placeholder="Correct Answer (Exact Option A or B Text)">
+            </div>
+
+            <label style="font-size:12px; font-weight:bold;">📸 Reference Image Snapshot (Optional):</label>
+            <input type="file" id="task-file" accept="image/*">
+            <button onclick="publishTask()" style="background:var(--t)">Publish Assignment Framework</button>
+        </div>
+
+        <div class="card">
+            <h3>📊 Periodic Report Card Marks Entry</h3>
+            <div class="grid-3">
+                <input type="text" id="m-stu-id" placeholder="Student ID">
+                <input type="number" id="m-score" placeholder="Marks / 100">
+                <button onclick="uploadMarks()" style="background:#2980b9;">Save</button>
+            </div>
+            <ul id="t-marks-list" class="item-list"></ul>
+        </div>
+
+        <div class="card">
+            <h3>📅 Today's Live Attendance Sheet</h3>
+            <div id="attendance-roll-box"></div>
+            <button onclick="saveAttendance()" style="background:#27ae60; margin-top:5px;">Commit Attendance Record</button>
+        </div>
+
+        <div class="card">
+            <h3>📊 Student Submissions Checked</h3>
+            <ul id="t-submissions" class="item-list"></ul>
+        </div>
+    </div>
+
+    <div id="view-student" class="view">
+        <div class="card" style="background:var(--s); color:white; display:flex; justify-content:space-between; align-items:center;">
+            <strong id="s-banner">Student Terminal</strong>
+            <button onclick="logout()" style="width:auto; background:#333; padding:4px 10px; font-size:12px;">System Exit</button>
+        </div>
+
+        <div class="card grid-3" style="text-align:center; background:#e3f2fd; font-size:12px; font-weight:bold;">
+            <div>🎯 Attendance<br><span id="s-stat-att" style="color:#27ae60;">100%</span></div>
+            <div>📝 Exam Marks<br><span id="s-stat-marks" style="color:#2980b9;">N/A</span></div>
+            <div>🏆 House Rank<br><span style="color:#e67e22;">#4</span></div>
+        </div>
+
+        <div class="card" style="border-left: 5px solid #9b59b6;">
+            <h3>📚 Digital Library Reference Vault</h3>
+            <p style="font-size:11px; color:#777; margin-bottom:5px;">Tap any text link below to download or view study materials published by the Admin:</p>
+            <ul id="stu-pdf-vault" class="item-list"></ul>
+        </div>
+
+        <div class="card" style="background:#efebe9;">
+            <h3>📝 Request Attendance Sick/Leave Slip</h3>
+            <input type="text" id="s-leave-msg" placeholder="Write leave date and family reason summary...">
+            <button onclick="submitStudentLeave()" style="background:#5d4037;">Submit Leave Note</button>
+        </div>
+
+        <div class="card">
+            <h3>⏰ Weekly Class Lecture Schedule</h3>
+            <table style="width:100%; border-collapse:collapse; font-size:11px; text-align:center;">
+                <tr style="background:#eee;"><th>Day</th><th>Prd 1</th><th>Prd 2</th><th>Prd 3</th><th>Prd 4</th></tr>
+                <tr><td>Mon-Wed</td><td>Maths</td><td>English</td><td>SST</td><td>IT Lab</td></tr>
+                <tr><td>Thu-Sat</td><td>Hindi</td><td>Sanskrit</td><td>Maths</td><td>Sports</td></tr>
+            </table>
+        </div>
+
+        <h3>📚 My 6 Subject Workspaces</h3>
+        <div class="subject-grid grid-2">
+            <div class="sub-card" style="background:#ff9f43;" onclick="openWorkspace('English')">📝 English</div>
+            <div class="sub-card" style="background:#ee5253;" onclick="openWorkspace('Maths')">📐 Mathematics</div>
+            <div class="sub-card" style="background:#10ac84;" onclick="openWorkspace('Hindi')">✍️ Hindi</div>
+            <div class="sub-card" style="background:#5f27cd;" onclick="openWorkspace('Sanskrit')">📜 Sanskrit</div>
+            <div class="sub-card" style="background:#ff6b6b;" onclick="openWorkspace('SST')">🌍 Social Studies</div>
+            <div class="sub-card" style="background:#01a3a4;" onclick="openWorkspace('IT')">💻 IT Lab Mobile</div>
+        </div>
+
+        <div id="workspace" class="card" style="display:none; border-top:4px solid #333;">
+            <h3 id="ws-title">Subject Desk</h3>
+            <div id="ws-tasks"></div>
+            
+            <div id="it-box" style="display:none; background:#2c3e50; padding:8px; border-radius:5px; margin-top:5px;">
+                <textarea id="it-editor" oninput="runCode()" placeholder="<h1>Type HTML setup here...</h1>"></textarea>
+                <iframe id="it-preview"></iframe>
+            </div>
+
+            <div id="reply-box" style="margin-top:10px;">
+                <div id="stu-mcq-box" style="display:none; background:#fff8e1; padding:8px; border:1px solid #ffe082; border-radius:5px; margin-bottom:8px;">
+                    <p id="stu-mcq-q" style="font-weight:bold; font-size:13px;"></p>
+                    <div class="grid-2" style="margin-top:4px;">
+                        <button id="btn-opt-a" onclick="answerMCQ('A')" style="background:#b71c1c; font-size:12px;"></button>
+                        <button id="btn-opt-b" onclick="answerMCQ('B')" style="background:#b71c1c; font-size:12px;"></button>
+                    </div>
+                    <p id="stu-mcq-status" style="font-size:11px; font-weight:bold; margin-top:3px;"></p>
+                </div>
+
+                <textarea id="s-reply" placeholder="Type notebook text answers, summaries, or questions here..."></textarea>
+                
+                <button onclick="simulateVoiceDictation()" style="background:#607d8b; padding:4px; font-size:11px; margin-bottom:5px;">🎙️ Dictate Answers (Voice-to-Text Simulation)</button>
+
+                <label style="font-size:12px; font-weight:bold;">📸 Upload Reference Picture Copy of Register Page:</label>
+                <input type="file" id="s-file" accept="image/*">
+                
+                <div class="grid-2">
+                    <button onclick="submitWork()" style="background:#2ecc71">Upload Work Online</button>
+                    <button onclick="raiseDoubtTicket()" style="background:#e74c3c">Raise Doubt Ticket</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" style="text-align:center; background:#efe1ba;">
+            <h4>🏆 Digital Milestone Badges</h4>
+            <div style="font-size:24px; margin-top:5px;">🥇 ⭐ 🎯 📚 🚀</div>
+        </div>
+    </div>
+
+    <script>
+        const AP='SCHOOL2026', AU='ADMIN';
+        
+        // System Data Models (Expanded Architecture)
+        let students=JSON.parse(localStorage.getItem('v4_stu'))||[];
+        let teachers=JSON.parse(localStorage.getItem('v4_tch'))||[];
+        let tasks=JSON.parse(localStorage.getItem('v4_tsk'))||[];
+        let subs=JSON.parse(localStorage.getItem('v4_sub'))||[];
+        let notices=JSON.parse(localStorage.getItem('v4_not'))||[];
+        let holidays=JSON.parse(localStorage.getItem('v4_hol'))||[];
+        let libraryPDFs=JSON.parse(localStorage.getItem('v4_pdf'))||[];
+        let examMarks=JSON.parse(localStorage.getItem('v4_mrk'))||[];
+        let attendanceDB=JSON.parse(localStorage.getItem('v4_att'))||[];
+        let teacherLeaves=JSON.parse(localStorage.getItem('v4_tlv'))||[];
+        
+        let user=null, curSub="", activeMCQAnswer="", mcqScoreTracker=0;
+
+        // F1: Clock Module
+        setInterval(() => {
+            document.getElementById('live-clock').innerText = "📅 " + new Date().toLocaleString();
+        }, 1000);
+
+        function save() {
+            localStorage.setItem('v4_stu', JSON.stringify(students)); localStorage.setItem('v4_tch', JSON.stringify(teachers));
+            localStorage.setItem('v4_tsk', JSON.stringify(tasks)); localStorage.setItem('v4_sub', JSON.stringify(subs));
+            localStorage.setItem('v4_not', JSON.stringify(notices)); localStorage.setItem('v4_hol', JSON.stringify(holidays));
+            localStorage.setItem('v4_pdf', JSON.stringify(libraryPDFs)); localStorage.setItem('v4_mrk', JSON.stringify(examMarks));
+            localStorage.setItem('v4_att', JSON.stringify(attendanceDB)); localStorage.setItem('v4_tlv', JSON.stringify(teacherLeaves));
+        }
+
+        // F2: Aesthetics Engine
+        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+        function clearSystemData() { localStorage.clear(); alert("Database cleared!"); location.reload(); }
+
+        function toggleReg(type) {
+            document.getElementById('reg-stu').style.display=type==='stu'?'block':'none';
+            document.getElementById('reg-tch').style.display=type==='tch'?'block':'none';
+        }
+
+        // Accounts Registrations
+        function regStudent() {
+            let n=document.getElementById('s-name').value.trim(), id=document.getElementById('s-id').value.trim();
+            let c=document.getElementById('s-class').value.trim(), s=document.getElementById('s-sec').value.trim();
+            if(!n||!id||!c||!s) return alert("Fill all details!");
+            if(students.some(x=>x.id===id)) return alert("ID Taken!");
+            students.push({name:n, id:id, class:c, section:s}); save(); alert("Profile Ready! Log in now."); toggleReg('');
+        }
+        function regTeacher() {
+            let n=document.getElementById('t-name').value.trim(), id=document.getElementById('t-id').value.trim();
+            let c=document.getElementById('t-class').value.trim(), s=document.getElementById('t-sec').value.trim(), sub=document.getElementById('t-sub').value;
+            if(!n||!id||!c||!s) return alert("Fill all details!");
+            if(teachers.some(x=>x.id===id)) return alert("ID Taken!");
+            teachers.push({name:n, id:id, class:c, section:s, subject:sub, approved:false}); save(); alert("Sent for Admin Approval!"); toggleReg('');
+        }
+
+        // Login System
+        function login() {
+            let id=document.getElementById('login-uid').value.trim(), r=document.getElementById('login-role'
