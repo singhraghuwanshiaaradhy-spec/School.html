@@ -324,8 +324,33 @@
             if(!n||!id||!c||!s) return alert("Fill all details!");
             if(teachers.some(x=>x.id===id)) return alert("ID Taken!");
             teachers.push({name:n, id:id, class:c, section:s, subject:sub, approved:false}); save(); alert("Sent for Admin Approval!"); toggleReg('');
+        }    <!-- Login System Script -->
+    <script>
+        function login() {
+            // 1. Retrieve user inputs and trim accidental whitespace
+            let id = document.getElementById('login-uid').value.trim();
+            let r = document.getElementById('login-role').value;
+            let p = document.getElementById('login-pwd').value.trim();
+
+            // 2. Validate credentials and role matching
+            if (id === "ADMIN" && p === "SCHOOL2026" && r === "admin") {
+                alert("Login successful! Redirecting...");
+                window.location.href = "admin_dashboard.html"; 
+            } else {
+                alert("Invalid ID, Password, or Role. Please try again.");
+            }
         }
 
-        // Login System
-        function login() {
-            let id=document.getElementById('login-uid').value.trim(), r=document.getElementById('login-role'
+        // 3. Attach event listener to the form to handle submission smoothly
+        // Ensure your HTML <form> tag has id="loginForm" or matches the ID below
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', function(event) {
+                    event.preventDefault(); // Prevents the page from resetting/reloading
+                    login();
+                });
+            }
+        });
+    </script>
+    
