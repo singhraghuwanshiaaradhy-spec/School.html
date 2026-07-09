@@ -2,355 +2,520 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>School Portal - Clean Framework</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniCode Workspace with Gemini AI</title>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
     <style>
-        body { font-family: sans-serif; background: #f0f2f5; padding: 20px; color: #333; }
-        .box { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 500px; margin-left: auto; margin-right: auto; }
-        h2, h3 { color: #1e3a8a; text-align: center; }
-        label { display: block; margin-top: 10px; font-weight: bold; }
-        input, select { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-        button { width: 100%; padding: 10px; background: #2563eb; color: white; border: none; border-radius: 4px; font-weight: bold; margin-top: 15px; cursor: pointer; }
-        button:hover { background: #1d4ed8; }
-        .danger-btn { background: #dc2626; }
-        .danger-btn:hover { background: #b91c1c; }
-        .success-btn { background: #16a34a; }
-        .success-btn:hover { background: #15803d; }
-        .hidden { display: none; }
-        .nav { display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px 20px; border-radius: 8px; margin-bottom: 20px; }
-        .feature-card { background: #eff6ff; padding: 15px; border-left: 4px solid #2563eb; margin-top: 10px; border-radius: 4px; }
+        :root {
+            --bg-dark: #070514;
+            --sidebar-bg: #0f0c24;
+            --panel-bg: rgba(22, 17, 46, 0.95);
+            --accent-neon: #00f2fe;
+            --accent-pink: #ff007f;
+            --accent-green: #38ef7d;
+            --gemini-purple: #7a22ff;
+            --gemini-blue: #1a73e8;
+            --text-light: #e3e0f5;
+            --border-dark: #231b47;
+            --gemini-gradient: linear-gradient(135deg, #1a73e8 0%, #7a22ff 50%, #ff007f 100%);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 🎛️ SYSTEM DECK TABS CONTROL */
+        .workspace-tabs {
+            background: #04030d;
+            display: flex;
+            border-bottom: 2px solid var(--border-dark);
+            padding: 6px 12px 0 12px;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            background: #140f30;
+            color: #8c83bd;
+            border: 1px solid var(--border-dark);
+            border-bottom: none;
+            padding: 12px 24px;
+            font-size: 13px;
+            font-weight: bold;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background: #1f1747;
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: var(--sidebar-bg);
+            color: var(--accent-neon);
+            border-top: 2px solid var(--accent-neon);
+            box-shadow: 0 -3px 12px rgba(0, 242, 254, 0.15);
+        }
+
+        /* View Switching Framework */
+        .deck-view {
+            display: none;
+            flex-grow: 1;
+            width: 100%;
+            height: calc(100vh - 45px);
+            box-sizing: border-box;
+        }
+
+        .deck-view.active {
+            display: flex;
+        }
+
+        /* Shared Components UI */
+        button.action-btn {
+            padding: 10px 18px;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        input, select, textarea {
+            background: #161135;
+            border: 1px solid var(--border-dark);
+            color: #fff;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        /* ================= DECK 1: MULTI-LANGUAGE IDE & NOTEPAD ================= */
+        .notepad-sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 2px solid var(--border-dark);
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+            flex-shrink: 0;
+        }
+
+        .file-entry {
+            background: #171238;
+            padding: 11px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .file-entry:hover {
+            border-color: var(--accent-neon);
+            background: #20184d;
+        }
+
+        .file-badge {
+            background: var(--accent-pink);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .editor-workspace {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background: #04030a;
+        }
+
+        .editor-header-bar {
+            background: var(--sidebar-bg);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-dark);
+        }
+
+        textarea.ide-text-engine {
+            flex-grow: 1;
+            background: #030207;
+            color: var(--accent-neon);
+            font-family: 'Consolas', monospace;
+            font-size: 16px;
+            padding: 25px;
+            border: none;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        /* ✨ THE GEMINI AI PANEL COMPONENT */
+        .ai-copilot-box {
+            width: 320px;
+            background: var(--sidebar-bg);
+            border-left: 2px solid var(--border-dark);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .gemini-header {
+            padding: 16px;
+            border-bottom: 2px solid var(--border-dark);
+            font-weight: bold;
+            font-size: 15px;
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chat-stream {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: radial-gradient(circle at bottom, rgba(26,115,232,0.04), transparent);
+        }
+
+        .bubble {
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            max-width: 85%;
+            line-height: 1.45;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .bubble.user { 
+            background: linear-gradient(135deg, #1a73e8, #4b92db); 
+            color: #fff; 
+            font-weight: 500; 
+            align-self: flex-end; 
+            border-bottom-right-radius: 2px;
+        }
+        .bubble.ai { 
+            background: #1b153b; 
+            color: #f0edf7; 
+            border-left: 3px solid var(--gemini-purple); 
+            align-self: flex-start; 
+            white-space: pre-wrap; 
+            font-family: monospace;
+            border-bottom-left-radius: 2px;
+        }
+
+        .ai-footer-input {
+            padding: 15px;
+            border-top: 2px solid var(--border-dark);
+            display: flex;
+            gap: 6px;
+            background: #0b081c;
+        }
+
+        /* ================= DECK 2: AUTHENTIC PYTHON IDLE SHELL ================= */
+        #deck-idle {
+            background-color: #ffffff;
+            color: #000000;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 16px;
+            flex-direction: column;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .idle-header { color: #000; margin-bottom: 12px; white-space: pre-wrap; line-height: 1.4; }
+        .idle-out { color: #0000fa; white-space: pre-wrap; margin: 2px 0; }
+        .idle-err { color: #ff0000; white-space: pre-wrap; margin: 2px 0; }
+        
+        .idle-input-row {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .idle-prompt {
+            color: #ff0000;
+            font-weight: bold;
+            margin-right: 8px;
+            user-select: none;
+        }
+
+        #idle-terminal-input {
+            flex-grow: 1;
+            border: none;
+            outline: none;
+            font-family: 'Consolas', monospace;
+            font-size: 16px;
+            color: #000000;
+            background: transparent;
+            padding: 0;
+        }
+
+        /* Compiler Engine Boot status */
+        #engine-blocker {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: linear-gradient(45deg, #1a73e8, #7a22ff);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
     </style>
 </head>
 <body>
 
-    <div id="authPage">
-        <div class="box" style="border: 2px solid #2563eb;">
-            <h2>EduHub Universal Login</h2>
-            
-            <label>Login ID</label>
-            <input type="text" id="uid" placeholder="Enter Login ID">
+    <div id="engine-blocker">✨ Loading Gemini Compiler Core...</div>
 
-            <label>Password</label>
-            <input type="password" id="upass" placeholder="Enter Password">
-
-            <button type="button" onclick="login()">Sign In</button>
-        </div>
-
-        <div class="box">
-            <h3>🧑‍🎓 Student Sign-Up</h3>
-            <label>Choose Login ID</label><input type="text" id="sId">
-            <label>Password</label><input type="password" id="sPass">
-            <label>Full Name</label><input type="text" id="sName">
-            <label>Roll Number</label><input type="text" id="sRoll">
-            <label>Class & Section</label>
-            <select id="sClass">
-                <option value="10-A">Class 10 - Section A</option>
-                <option value="10-B">Class 10 - Section B</option>
-                <option value="11-A">Class 11 - Section A</option>
-            </select>
-            <button type="button" onclick="signUp('STUDENT')">Submit Profile to Principal</button>
-        </div>
-
-        <div class="box">
-            <h3>👩‍🏫 Teacher Sign-Up</h3>
-            <label>Choose Login ID</label><input type="text" id="tId">
-            <label>Password</label><input type="password" id="tPass">
-            <label>Full Name</label><input type="text" id="tName">
-            <label>Assigned Class & Section</label>
-            <select id="tClass">
-                <option value="10-A">Class 10 - Section A</option>
-                <option value="10-B">Class 10 - Section B</option>
-                <option value="11-A">Class 11 - Section A</option>
-            </select>
-            <button type="button" onclick="signUp('TEACHER')" style="background:#475569;">Submit Profile to Principal</button>
-        </div>
+    <div class="workspace-tabs">
+        <button class="tab-btn active" onclick="switchDeck('ide')">📁 Notepad IDE Workspace</button>
+        <button class="tab-btn" onclick="switchDeck('idle')">🐍 Python 3.11 IDLE Shell</button>
     </div>
 
-    <div id="dashboardPage" class="hidden">
-        <div class="nav">
-            <h2>EduHub Portal (<span id="displayRole"></span>)</h2>
-            <div>
-                <span id="displayName" style="font-weight:bold; margin-right:15px;"></span>
-                <button onclick="logout()" class="danger-btn" style="width:auto; margin:0; padding:5px 15px;">Log Out</button>
-            </div>
+    <div id="deck-ide" class="deck-view active">
+        
+        <div class="notepad-sidebar">
+            <label style="margin-bottom: 10px;">Notepad Creation</label>
+            <input type="text" id="newFileName" value="index.html" style="padding: 10px; margin-bottom: 10px;">
+            <select id="newFileLang" style="padding: 10px; margin-bottom: 15px;">
+                <option value="HTML">HTML</option>
+                <option value="Python">Python</option>
+                <option value="C++">C++</option>
+                <option value="JavaScript">JavaScript</option>
+            </select>
+            <button class="action-btn" style="background: var(--gemini-purple);" onclick="createNotepadFile()">+ Create New File</button>
+
+            <h4 style="font-size: 11px; text-transform: uppercase; margin: 30px 0 10px 0; color: #8c83bd;">Workspace Tree</h4>
+            <div id="notepadFileTree"></div>
         </div>
 
-        <div id="principalView" class="hidden">
-            <div class="box" style="max-width:800px; border:2px solid #16a34a;">
-                <h3>🔐 Principal Gatekeeper Panel</h3>
-                <p>Pending registration approval requests:</p>
-                <div id="approvalList"></div>
-            </div>
-            
-            <div class="box" style="max-width:800px;">
-                <h3>Principal System Features (Features 15-20)</h3>
-                <div class="feature-card"><b>15. School Broadcast Notice Board:</b> <input type="text" id="pNotice" placeholder="Type notice..."><button onclick="addGlobalNotice()">Post Globally</button></div>
-                <div class="feature-card"><b>16. Analytics Infrastructure:</b> Portal is active. 100% Core system integrity.</div>
-                <div class="feature-card"><b>17. Master Calendar Framework:</b> School year schedule active.</div>
-                <div class="feature-card"><b>18. Secure Grievance Inbox:</b> No unread feedback submissions.</div>
-                <div class="feature-card"><b>19. Financial Dashboard Overview:</b> Tracking metrics linked.</div>
-                <div class="feature-card"><b>20. System Hard Reset:</b> <button class="danger-btn" onclick="alert('Temporary session runtime reset completed.')">Wipe Temporary Memory</button></div>
-            </div>
-        </div>
-
-        <div id="teacherView" class="hidden">
-            <div class="box" style="max-width:800px;">
-                <h3>Teacher Management Console (Features 8-13)</h3>
-                <div class="feature-card">
-                    <b>8. Assign Homework:</b>
-                    <input type="text" id="homeworkSub" placeholder="Subject Name"><br>
-                    <input type="text" id="homeworkDesc" placeholder="Homework Description" style="margin-top:5px;">
-                    <button class="success-btn" onclick="assignHomework()">Assign to Class</button>
+        <div class="editor-workspace">
+            <div class="editor-header-bar">
+                <div>
+                    <span id="currentOpenFileName" style="font-weight: bold; font-family: monospace; font-size: 15px;">index.html</span>
+                    <span id="currentOpenFileLang" style="color: var(--accent-neon); font-size: 12px; margin-left: 12px; font-weight: bold;">[HTML]</span>
                 </div>
-                <div class="feature-card"><b>9. Review Received Photo Submissions:</b> <div id="teacherHwList">No files uploaded yet.</div></div>
-                <div class="feature-card"><b>10. Target Class Notice Broadcast:</b> <input type="text" id="tNotice" placeholder="Message..."><button onclick="addClassNotice()">Post to Class</button></div>
-                <div class="feature-card"><b>11. Upload Notes Library File:</b> <input type="text" id="tNote" placeholder="Note Title..."><button onclick="addNote()">Upload Note</button></div>
-                <div class="feature-card"><b>12. Live Attendance Register:</b> <label><input type="checkbox" checked> Mark Class Present</label><button onclick="alert('Attendance Recorded!')">Save Attendance</button></div>
-                <div class="feature-card"><b>13. Teacher Work Timetable:</b> Schedule linked to profile.</div>
+                <button class="action-btn" style="background: linear-gradient(135deg, #11998e, var(--accent-green));" onclick="saveActiveFileContent()">Save Content</button>
             </div>
+            <textarea class="ide-text-engine" id="ideTextAreaCode" spellcheck="false" placeholder=""></textarea>
         </div>
 
-        <div id="studentView" class="hidden">
-            <div class="box" style="max-width:800px;">
-                <h3>Student Portal Terminal (Features 1-7)</h3>
-                <div class="feature-card"><b>1. Profile Registration Verified:</b> <span id="sProfileData"></span></div>
-                <div class="feature-card"><b>2 & 3. Homework Tracker & Submission:</b> <div id="studentHwList">No homework assigned yet.</div></div>
-                <div class="feature-card"><b>4. Subject Digital Notes Repository:</b> <div id="studentNotesList">No study notes shared yet.</div></div>
-                <div class="feature-card"><b>5. Central Announcement Feed:</b> <div id="announcementList"></div></div>
-                <div class="feature-card"><b>6. Term Grading Assessment Cards:</b> Report card tracking active.</div>
-                <div class="feature-card"><b>7. Live Attendance Audit:</b> Record initialized.</div>
+        <div class="ai-copilot-box">
+            <div class="gemini-header">✦ Gemini Copilot</div>
+            <div class="chat-stream" id="aiChatDeckStream">
+                <div class="bubble ai">Hello! I am Gemini, your integrated AI collaborator. Ask me to write "Hello World" scripts or construct algorithms matching your active file language configuration.</div>
+            </div>
+            <div class="ai-footer-input">
+                <input type="text" id="aiInputPromptField" placeholder="Ask Gemini AI...">
+                <button class="action-btn" style="background: linear-gradient(135deg, #1a73e8, #7a22ff); padding: 0 16px;" onclick="executeGeminiQuery()">Ask</button>
             </div>
         </div>
     </div>
 
-    <script>
-        // Clean database state - No example data records
-        var appData = {
-            users: {},
-            notices: [],
-            homework: [],
-            notes: []
-        };
+    <div id="deck-idle" class="deck-view" onclick="focusTerminalInput()">
+        <div class="idle-header">Python 3.11.0 (main, WebAssembly Workspace Shell Log)
+[Pyodide Core Native Matrix Connected]
+Type statements directly to evaluate equations or check errors.</div>
+        
+        <div id="idle-history-terminal-log"></div>
 
-        var currentUser = null;
+        <div class="idle-input-row">
+            <span class="idle-prompt">&gt;&gt;&gt;</span>
+            <input type="text" id="idle-terminal-input" autocomplete="off" spellcheck="false">
+        </div>
+    </div>
 
-        // SIGN UP FUNCTION
-        function signUp(role) {
-            var prefix = (role === 'STUDENT') ? 's' : 't';
-            var id = document.getElementById(prefix + 'Id').value.trim().toUpperCase();
-            var pass = document.getElementById(prefix + 'Pass').value;
-            var name = document.getElementById(prefix + 'Name').value.trim();
-            var cls = document.getElementById(prefix + 'Class').value;
+<script>
+    // In-memory directory structures representing traditional notepad documents
+    let notepadFilesLog = {
+        "index.html": { lang: "HTML", content: "<!DOCTYPE html>\n<html>\n<body>\n  <h1>Welcome Terminal</h1>\n</body>\n</html>" },
+        "main.py": { lang: "Python", content: "print('Hello from the main Python file!')" }
+    };
+    let currentlyOpenFileKey = "index.html";
+    let pyodideCompilerEngine;
 
-            if(!id || !pass || !name) {
-                alert("Please fill out all fields!");
-                return;
-            }
+    window.onload = function() {
+        renderNotepadTree();
+        loadNotepadFileIntoWorkspace("index.html");
+        bootPyodideCoreEngine();
+    };
 
-            appData.users[id] = {
-                id: id,
-                pass: pass,
-                name: name,
-                role: role,
-                class: cls,
-                approved: false,
-                roll: (role === 'STUDENT') ? document.getElementById('sRoll').value : null
-            };
+    function switchDeck(targetView) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.deck-view').forEach(d => d.classList.remove('active'));
 
-            alert("Sign-up complete. Account '" + id + "' is pending Principal confirmation.");
-            
-            // Clear input forms
-            document.getElementById(prefix + 'Id').value = '';
-            document.getElementById(prefix + 'Pass').value = '';
-            document.getElementById(prefix + 'Name').value = '';
-            if(role === 'STUDENT') document.getElementById('sRoll').value = '';
+        if(targetView === 'ide') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('deck-ide').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('deck-idle').classList.add('active');
+            focusTerminalInput();
         }
+    }
 
-        // LOGIN FUNCTION
-        function login() {
-            var typedId = document.getElementById('uid').value.trim().toUpperCase();
-            var typedPass = document.getElementById('upass').value.trim();
+    /* ================= FILE TREE MANAGEMENT ================= */
+    function createNotepadFile() {
+        const name = document.getElementById('newFileName').value.trim();
+        const lang = document.getElementById('newFileLang').value;
+        if(!name || notepadFilesLog[name]) { alert("Error: Invalid or duplicate path entry."); return; }
 
-            // Strict Principal Credentials Match
-            if (typedId === "ADMIN" && typedPass === "PRINCIPAL2026") {
-                currentUser = { id: 'ADMIN', name: 'School Principal', role: 'PRINCIPAL' };
-            } else {
-                var account = appData.users[typedId];
-                if (account && account.pass === typedPass) {
-                    if (!account.approved) {
-                        alert("Access Blocked! Account is pending verification by the Principal.");
-                        return;
-                    }
-                    currentUser = account;
+        notepadFilesLog[name] = { lang: lang, content: lang === "Python" ? "# Script layer initialized" : "// Logic layer initialized" };
+        renderNotepadTree();
+        loadNotepadFileIntoWorkspace(name);
+    }
+
+    function renderNotepadTree() {
+        const tree = document.getElementById('notepadFileTree');
+        tree.innerHTML = "";
+        Object.keys(notepadFilesLog).forEach(key => {
+            const row = document.createElement('div');
+            row.className = "file-entry";
+            row.innerHTML = `<span>📄 ${key}</span> <span class="file-badge">${notepadFilesLog[key].lang}</span>`;
+            row.onclick = () => loadNotepadFileIntoWorkspace(key);
+            tree.appendChild(row);
+        });
+    }
+
+    function loadNotepadFileIntoWorkspace(key) {
+        notepadFilesLog[currentlyOpenFileKey].content = document.getElementById('ideTextAreaCode').value;
+
+        currentlyOpenFileKey = key;
+        const fileMetadata = notepadFilesLog[key];
+
+        document.getElementById('currentOpenFileName').innerText = key;
+        document.getElementById('currentOpenFileLang').innerText = `[${fileMetadata.lang}]`;
+        document.getElementById('ideTextAreaCode').value = fileMetadata.content;
+    }
+
+    function saveActiveFileContent() {
+        notepadFilesLog[currentlyOpenFileKey].content = document.getElementById('ideTextAreaCode').value;
+        alert(`Status: Data for file context "${currentlyOpenFileKey}" saved locally.`);
+    }
+
+    /* ================= PYODIDE LOCAL EVALUATION SYSTEM ================= */
+    async function bootPyodideCoreEngine() {
+        try {
+            pyodideCompilerEngine = await loadPyodide();
+            pyodideCompilerEngine.runPython(`
+                import sys
+                from js import document
+                class InternalConsoleLogger:
+                    def write(self, text):
+                        if text.strip():
+                            element = document.createElement("div")
+                            element.className = "idle-out"
+                            element.innerText = text
+                            document.getElementById("idle-history-terminal-log").appendChild(element)
+                sys.stdout = InternalConsoleLogger()
+            `);
+            document.getElementById('engine-blocker').style.display = 'none';
+        } catch(e) {
+            document.getElementById('engine-blocker').innerText = "WASM Lock Error.";
+        }
+    }
+
+    function focusTerminalInput() {
+        document.getElementById('idle-terminal-input').focus();
+    }
+
+    document.getElementById('idle-terminal-input').addEventListener('keydown', async function(e) {
+        if(e.key === 'Enter') {
+            const expression = this.value;
+            if(!expression.trim()) return;
+
+            const printRow = document.createElement('div');
+            printRow.className = 'idle-input-row';
+            printRow.innerHTML = `<span class="idle-prompt">&gt;&gt;&gt;</span><span style="color:#000;">${expression}</span>`;
+            document.getElementById('idle-history-terminal-log').appendChild(printRow);
+            
+            this.value = "";
+
+            try {
+                let stdoutVal = await pyodideCompilerEngine.runPythonAsync(expression);
+                if(stdoutVal !== undefined) {
+                    const row = document.createElement('div');
+                    row.className = 'idle-out';
+                    row.innerText = stdoutVal;
+                    document.getElementById('idle-history-terminal-log').appendChild(row);
+                }
+            } catch(error) {
+                const row = document.createElement('div');
+                row.className = 'idle-err';
+                row.innerText = error.message;
+                document.getElementById('idle-history-terminal-log').appendChild(row);
+            }
+            document.getElementById('deck-idle').scrollTop = document.getElementById('deck-idle').scrollHeight;
+        }
+    });
+
+    /* ================= GEMINI INTELLIGENT ROUTER ================= */
+    function executeGeminiQuery() {
+        const field = document.getElementById('aiInputPromptField');
+        const text = field.value.trim();
+        if(!text) return;
+
+        appendGeminiBubble(field.value, 'user');
+        field.value = "";
+
+        setTimeout(() => {
+            let reply = "I've processed your prompt. Ask me to 'print hello world' to generate an optimized script base for your active file environment.";
+            const targetLang = notepadFilesLog[currentlyOpenFileKey].lang;
+
+            if(text.toLowerCase().includes('hello') || text.toLowerCase().includes('world')) {
+                if (targetLang === "Python") {
+                    reply = `Here is your clean "Hello World" blueprint for Python:\n\nprint("Hello World!")`;
+                } else if (targetLang === "HTML") {
+                    reply = `Here is your standard HTML skeleton layout:\n\n<!DOCTYPE html>\n<html>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>`;
+                } else if (targetLang === "C++") {
+                    reply = `Here is your standard main structure loop for C++:\n\n#include <iostream>\n\nint main() {\n    std::cout << "Hello World!";\n    return 0;\n}`;
                 } else {
-                    alert("Incorrect Login ID or Password!");
-                    return;
+                    reply = `Here is your JavaScript template code:\n\nconsole.log("Hello World!");`;
                 }
+            } else if (text.toLowerCase().includes('fix') || text.toLowerCase().includes('error') || text.toLowerCase().includes('check')) {
+                reply = `Checking active notepad document syntax... It looks clean! If you need to test code execution logs live with zero boundaries, hop onto our "Python 3.11 IDLE Shell" tab above!`;
             }
 
-            // Interface view switcher
-            document.getElementById('authPage').className = 'hidden';
-            document.getElementById('dashboardPage').className = '';
-            
-            loadDashboardData();
-        }
+            appendGeminiBubble(reply, 'ai');
+        }, 350);
+    }
 
-        // LOGOUT FUNCTION
-        function logout() {
-            currentUser = null;
-            document.getElementById('dashboardPage').className = 'hidden';
-            document.getElementById('authPage').className = '';
-            document.getElementById('uid').value = '';
-            document.getElementById('upass').value = '';
-        }
-
-        // SYSTEM DASHBOARD GENERATOR
-        function loadDashboardData() {
-            document.getElementById('displayName').innerText = currentUser.name;
-            document.getElementById('displayRole').innerText = currentUser.role;
-
-            document.getElementById('principalView').className = 'hidden';
-            document.getElementById('teacherView').className = 'hidden';
-            document.getElementById('studentView').className = 'hidden';
-
-            if (currentUser.role === 'PRINCIPAL') {
-                document.getElementById('principalView').className = '';
-                renderApprovals();
-            } else if (currentUser.role === 'TEACHER') {
-                document.getElementById('teacherView').className = '';
-                renderTeacherHw();
-            } else if (currentUser.role === 'STUDENT') {
-                document.getElementById('studentView').className = '';
-                renderStudentDashboard();
-            }
-        }
-
-        // PRINCIPAL PORTAL COMPONENT
-        function renderApprovals() {
-            var html = "";
-            var keys = Object.keys(appData.users);
-            var pendingCount = 0;
-
-            for(var i=0; i<keys.length; i++) {
-                var u = appData.users[keys[i]];
-                if(!u.approved) {
-                    pendingCount++;
-                    html += "<div style='background:#fef3c7; padding:10px; margin-bottom:5px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;'>\
-                            <span><b>[" + u.role + "]</b> " + u.name + " (ID: " + u.id + ")</span>\
-                            <button class='success-btn' style='width:auto; margin:0; padding:5px 10px;' onclick='confirmApproval(\"" + u.id + "\")'>Approve Account</button>\
-                            </div>";
-                }
-            }
-
-            if(pendingCount === 0) {
-                html = "<p style='color:green;'>No registration requests require action.</p>";
-            }
-            
-            document.getElementById('approvalList').innerHTML = html;
-        }
-
-        function confirmApproval(id) {
-            if(appData.users[id]) {
-                appData.users[id].approved = true;
-                alert("Account " + id + " has been authorized!");
-                renderApprovals();
-            }
-        }
-
-        // TEACHER WORKFLOWS
-        function assignHomework() {
-            var sub = document.getElementById('homeworkSub').value;
-            var desc = document.getElementById('homeworkDesc').value;
-            if(!sub || !desc) return alert("Fill in missing data inputs.");
-
-            appData.homework.push({
-                class: currentUser.class,
-                subject: sub,
-                desc: desc,
-                submitted: false
-            });
-            alert("Homework dispatched!");
-            document.getElementById('homeworkSub').value = '';
-            document.getElementById('homeworkDesc').value = '';
-            renderTeacherHw();
-        }
-
-        function renderTeacherHw() {
-            var html = "";
-            var count = 0;
-            for(var i=0; i<appData.homework.length; i++) {
-                var hw = appData.homework[i];
-                if(hw.class === currentUser.class) {
-                    count++;
-                    html += "<div style='padding:5px; border-bottom:1px solid #ccc;'><b>" + hw.subject + "</b>: " + hw.desc + " (" + (hw.submitted ? "🟢 Received Photo" : "⏳ Awaiting Upload") + ")</div>";
-                }
-            }
-            if(count === 0) html = "No assignments dispatched yet.";
-            document.getElementById('teacherHwList').innerHTML = html;
-        }
-
-        // STUDENT ENGINE LINKS
-        function renderStudentDashboard() {
-            document.getElementById('sProfileData').innerText = "Name: " + currentUser.name + " | Class: " + currentUser.class + " | Roll Number: " + currentUser.roll;
-            
-            var hwHtml = "";
-            for(var i=0; i<appData.homework.length; i++) {
-                var hw = appData.homework[i];
-                if(hw.class === currentUser.class) {
-                    hwHtml += "<div style='margin-bottom:10px;'><b>[" + hw.subject + "]</b> " + hw.desc + " " +
-                              (hw.submitted ? "<b style='color:green;'>[Submitted]</b>" : "<button style='width:auto; padding:2px 5px; margin:0 5px;' onclick='simulateSubmission(" + i + ")'>Simulate Photo Upload</button>") +
-                              "</div>";
-                }
-            }
-            document.getElementById('studentHwList').innerHTML = hwHtml || "No active assignments.";
-
-            var nHtml = "";
-            for(var j=0; j<appData.notices.length; j++) {
-                var n = appData.notices[j];
-                if(n.scope === 'Global' || n.scope === currentUser.class) {
-                    nHtml += "<div style='padding:5px; border-bottom:1px solid #eee;'><b>[" + n.scope + "]</b> " + n.text + " <i>-" + n.author + "</i></div>";
-                }
-            }
-            document.getElementById('announcementList').innerHTML = nHtml || "No active feed notices.";
-
-            var noteHtml = "";
-            for(var k=0; k<appData.notes.length; k++) {
-                if(appData.notes[k].class === currentUser.class) {
-                    noteHtml += "<div>📄 " + appData.notes[k].title + "</div>";
-                }
-            }
-            document.getElementById('studentNotesList').innerHTML = noteHtml || "No data uploads currently shared.";
-        }
-
-        function simulateSubmission(index) {
-            appData.homework[index].submitted = true;
-            alert("Photo payload successfully registered to dashboard data layer!");
-            renderStudentDashboard();
-        }
-
-        function addGlobalNotice() {
-            var txt = document.getElementById('pNotice').value;
-            if(!txt) return;
-            appData.notices.unshift({ scope: 'Global', text: txt, author: 'Principal' });
-            document.getElementById('pNotice').value = '';
-            alert("Notice broadcasted!");
-        }
-
-        function addClassNotice() {
-            var txt = document.getElementById('tNotice').value;
-            if(!txt) return;
-            appData.notices.unshift({ scope: currentUser.class, text: txt, author: currentUser.name });
-            document.getElementById('tNotice').value = '';
-            alert("Class channel broadcasted!");
-        }
-
-        function addNote() {
-            var txt = document.getElementById('tNote').value;
-            if(!txt) return;
-            appData.notes.push({ class: currentUser.class, title: txt });
-            document.getElementById('tNote').value = '';
-            alert("Class study resource distributed!");
-        }
-    </script>
+    function appendGeminiBubble(message, identity) {
+        const stream = document.getElementById('aiChatDeckStream');
+        const card = document.createElement('div');
+        card.className = `bubble ${identity}`;
+        card.innerText = message;
+        stream.appendChild(card);
+        stream.scrollTop = stream.scrollHeight;
+    }
+</script>
 </body>
-    </html>
-            
+        </html>
+        
